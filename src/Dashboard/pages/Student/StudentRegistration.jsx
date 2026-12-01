@@ -4,11 +4,9 @@ import { toast, ToastContainer } from 'react-toastify';
 import {
   ArrowLeft,
   ArrowRight,
-  Calendar,
   Camera,
   CheckCircle,
   Globe,
-  Mail,
   MapPin,
   Phone,
   Shield,
@@ -314,10 +312,7 @@ function StudentRegistration() {
                 <input className="registration-control" id="lastName" name="lastName" type="text" autoComplete="family-name" placeholder="e.g. Kumar" value={formData.lastName} onChange={handleChange} maxLength={60} required />
               </RegistrationField>
               <RegistrationField label="Date of birth" htmlFor="dob" required>
-                <div className="registration-control-with-icon">
-                  <Calendar size={16} />
-                  <input className="registration-control registration-control-plain" id="dob" name="dob" type="date" autoComplete="bday" max={today} value={formData.dob} onChange={handleChange} required />
-                </div>
+                <input className="registration-control registration-date-control" id="dob" name="dob" type="date" autoComplete="bday" max={today} value={formData.dob} onChange={handleChange} required />
               </RegistrationField>
               <RegistrationField label="Gender" htmlFor="gender" required>
                 <select className="registration-control" id="gender" name="gender" value={formData.gender} onChange={handleChange} required>
@@ -403,22 +398,19 @@ function StudentRegistration() {
                 required
                 hint={googleProfile ? 'Verified with Google Sign-In' : undefined}
               >
-                <div className="registration-control-with-icon">
-                  <Mail size={16} />
-                  <input
-                    className="registration-control registration-control-plain"
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    readOnly={Boolean(googleProfile)}
-                    maxLength={120}
-                    required
-                  />
-                </div>
+                <input
+                  className="registration-control registration-email-control"
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  readOnly={Boolean(googleProfile)}
+                  maxLength={120}
+                  required
+                />
               </RegistrationField>
             </div>
           </section>

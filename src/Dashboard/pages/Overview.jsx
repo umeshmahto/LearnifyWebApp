@@ -11,7 +11,7 @@ import {
 import { useAuth } from '../../auth/AuthContext';
 import { masterApi, studentApi } from '../../services/apiClient';
 
-const CHART_COLORS = ['#277c76', '#477e9a', '#d2a15e', '#7c8ca5', '#9a83b7', '#6ba795'];
+const CHART_COLORS = ['#635BDA', '#3699D6', '#F0A044', '#EC7180', '#36AE9C', '#9478D6'];
 
 function unwrapList(response) {
   const body = response?.data ?? response;
@@ -128,14 +128,34 @@ function AdminOverview({ firstName, today }) {
 
   return (
     <>
-      <div className="admin-overview-toolbar">
-        <div>
-          <div className="eyebrow"><span className="eyebrow-dot" /> INSTITUTION WORKSPACE</div>
+      <section className="admin-welcome-hero">
+        <div className="admin-welcome-copy">
+          <div className="admin-welcome-kicker"><span /> YOUR INSTITUTION WORKSPACE</div>
           <h1>Good to see you, {firstName}.</h1>
-          <p>Your institution at a glance. Operational figures are loaded from connected services.</p>
+          <p>Bring courses, learners and daily academic operations together in one clear view.</p>
+          <div className="admin-welcome-actions">
+            <Link to="/students" className="admin-hero-primary">Manage learners <ArrowRight size={16} /></Link>
+            <Link to="/courses" className="admin-hero-secondary">Explore courses <ArrowUpRight size={15} /></Link>
+          </div>
+          <div className="admin-welcome-meta">
+            <span><Calendar size={14} /> {today}</span>
+            <span><Shield size={14} /> Workspace protected</span>
+          </div>
         </div>
-        <div className="overview-date-label">{today}</div>
-      </div>
+        <div className="admin-welcome-art" aria-hidden="true">
+          <div className="admin-art-halo admin-art-halo-one" />
+          <div className="admin-art-halo admin-art-halo-two" />
+          <div className="admin-art-orbit"><BookOpen size={54} strokeWidth={1.35} /></div>
+          <div className="admin-art-spark spark-one" />
+          <div className="admin-art-spark spark-two" />
+          <div className="admin-art-feature-card">
+            <span className="admin-art-feature-icon"><Layers size={18} /></span>
+            <span><small>ACADEMIC CONTROL CENTRE</small><strong>One connected workspace</strong><em>Courses · Students · Faculty</em></span>
+            <ArrowUpRight size={16} />
+          </div>
+          <div className="admin-art-float"><Users size={16} /><span>LEARNER HUB</span></div>
+        </div>
+      </section>
 
       <section className="admin-metric-grid" aria-label="Institution metrics">
         <article className="admin-metric-card">
@@ -182,11 +202,13 @@ function AdminOverview({ firstName, today }) {
             <div className="chart-area">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={feeChartData} margin={{ top: 10, right: 10, left: 4, bottom: 4 }}>
-                  <CartesianGrid stroke="#edf1f2" strokeDasharray="4 4" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: '#788894', fontSize: 12 }} axisLine={false} tickLine={false} interval={0} />
-                  <YAxis tick={{ fill: '#8a98a2', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(value) => `₹${Number(value).toLocaleString('en-IN')}`} width={72} />
-                  <Tooltip formatter={(value) => [formatFee(value), 'Course fee']} contentStyle={{ border: '1px solid #e7edef', borderRadius: 10, boxShadow: '0 8px 25px rgba(24,48,55,.08)' }} />
-                  <Bar dataKey="fee" fill="#277c76" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                  <CartesianGrid stroke="#e9edf6" strokeDasharray="4 5" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fill: '#7f89a1', fontSize: 12 }} axisLine={false} tickLine={false} interval={0} />
+                  <YAxis tick={{ fill: '#8b94a8', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(value) => `₹${Number(value).toLocaleString('en-IN')}`} width={72} />
+                  <Tooltip formatter={(value) => [formatFee(value), 'Course fee']} contentStyle={{ border: '1px solid #e6e9f2', borderRadius: 12, boxShadow: '0 12px 30px rgba(31,40,85,.12)', fontSize: 13 }} />
+                  <Bar dataKey="fee" radius={[7, 7, 0, 0]} maxBarSize={54}>
+                    {feeChartData.map((entry, index) => <Cell key={`${entry.name}-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -206,7 +228,7 @@ function AdminOverview({ firstName, today }) {
                     <Pie data={durationData} dataKey="value" nameKey="name" innerRadius="58%" outerRadius="82%" paddingAngle={3} stroke="none">
                       {durationData.map((entry, index) => <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}
                     </Pie>
-                    <Tooltip contentStyle={{ border: '1px solid #e7edef', borderRadius: 10 }} />
+                    <Tooltip contentStyle={{ border: '1px solid #ebdfd7', borderRadius: 10 }} />
                   </PieChart>
                 </ResponsiveContainer>
                 <div className="duration-chart-center"><strong>{courseTotal ?? courses.length}</strong><span>courses</span></div>

@@ -27,7 +27,7 @@ function OTPPage() {
           placeholder="Enter OTP"
           className="w-full max-w-xs p-3 mb-4 border rounded shadow-sm"
         />
-        <button type="submit" className="w-full max-w-xs bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+        <button type="submit" className="w-full max-w-xs bg-[#b63e2e] text-white px-4 py-2 rounded hover:bg-[#922f25]">
           Submit
         </button>
       </form>

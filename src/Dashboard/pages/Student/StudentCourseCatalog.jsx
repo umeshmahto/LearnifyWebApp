@@ -273,7 +273,7 @@ export default function StudentCourseCatalog() {
                           <span className={`status-pill ${batch.joinable ? 'active' : 'dropped'}`}>
                             <i />{batch.joinable ? batch.status : (batch.maxCapacity && batch.enrolledCount >= batch.maxCapacity ? 'FULL' : batch.status)}
                           </span>
-                          <small style={{ color: '#64748b', fontSize: '9px' }}>{seatsText}</small>
+                          <small style={{ color: '#83746b', fontSize: '12px' }}>{seatsText}</small>
                         </div>
                       </button>
                     );

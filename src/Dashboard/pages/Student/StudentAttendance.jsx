@@ -334,7 +334,7 @@ export default function StudentAttendance() {
                 </label>
 
                 {activeCheckinOption && (
-                  <div className="learning-card-meta" style={{ padding: '8px 10px', borderRadius: '8px', background: '#f8fafc' }}>
+                  <div className="learning-card-meta" style={{ padding: '8px 10px', borderRadius: '8px', background: '#fcf7f3' }}>
                     {activeCheckinOption.batchName && <span><Layers size={12} /> {activeCheckinOption.batchName}</span>}
                     {activeCheckinOption.batchSchedule && <span><Clock size={12} /> {activeCheckinOption.batchSchedule}</span>}
                     {activeCheckinOption.instructorName && <span><User size={12} /> {activeCheckinOption.instructorName}</span>}
@@ -344,12 +344,12 @@ export default function StudentAttendance() {
                 {todayRecordForSelectedOption ? (
                   <div className="day-record-item">
                     <div className="day-record-top">
-                      <strong style={{ fontSize: '12px', color: '#26334a' }}>Already marked for today</strong>
+                      <strong style={{ fontSize: '12px', color: '#44342d' }}>Already marked for today</strong>
                       <span className={`status-pill ${String(todayRecordForSelectedOption.status || '').toLowerCase()}`}>
                         <i />{todayRecordForSelectedOption.status}
                       </span>
                     </div>
-                    <small style={{ color: '#64748b', fontSize: '10px' }}>
+                    <small style={{ color: '#83746b', fontSize: '12px' }}>
                       Recorded by {todayRecordForSelectedOption.markedBy || 'institution'}
                       {todayRecordForSelectedOption.remarks ? ` · ${todayRecordForSelectedOption.remarks}` : ''}
                     </small>
@@ -374,7 +374,7 @@ export default function StudentAttendance() {
               </form>
             )
           ) : (
-            <p style={{ margin: '0 0 10px', color: '#64748b', fontSize: '11px', lineHeight: 1.55 }}>
+            <p style={{ margin: '0 0 10px', color: '#83746b', fontSize: '12px', lineHeight: 1.55 }}>
               {selectedDate > today
                 ? 'Future dates cannot be marked in advance.'
                 : 'Self check-in is open for today only. Below are your recorded sessions for this date.'}
@@ -386,14 +386,14 @@ export default function StudentAttendance() {
               {selectedDayRecords.map((rec) => (
                 <div className="day-record-item" key={rec.id}>
                   <div className="day-record-top">
-                    <strong style={{ fontSize: '11px', color: '#26334a' }}>
+                    <strong style={{ fontSize: '12px', color: '#44342d' }}>
                       {rec.courseName}{rec.batchName ? ` · ${rec.batchName}` : ''}
                     </strong>
                     <span className={`status-pill ${String(rec.status || '').toLowerCase()}`}>
                       <i />{rec.status}
                     </span>
                   </div>
-                  <small style={{ color: '#64748b', fontSize: '10px' }}>
+                  <small style={{ color: '#83746b', fontSize: '12px' }}>
                     {rec.remarks || 'No remarks'} · By {rec.markedBy || 'institution'}
                   </small>
                 </div>
@@ -410,9 +410,9 @@ export default function StudentAttendance() {
               <div className="overview-activity-row-top">
                 <div>
                   <span className="id-chip">{course.courseCode}</span>
-                  <h3 style={{ margin: '6px 0 0', fontSize: '13px', color: '#26334a' }}>{course.courseName}</h3>
+                  <h3 style={{ margin: '6px 0 0', fontSize: '13px', color: '#44342d' }}>{course.courseName}</h3>
                 </div>
-                <strong style={{ fontSize: '15px', color: '#277c76' }}>{course.attendancePercentage}%</strong>
+                <strong style={{ fontSize: '15px', color: '#b63e2e' }}>{course.attendancePercentage}%</strong>
               </div>
               <div className="progress-track">
                 <div className="progress-fill" style={{ width: `${course.attendancePercentage}%` }} />

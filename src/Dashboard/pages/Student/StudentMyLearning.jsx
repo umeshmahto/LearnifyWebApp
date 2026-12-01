@@ -191,13 +191,13 @@ export default function StudentMyLearning() {
                 </div>
 
                 {item.courseDescription && (
-                  <p style={{ margin: 0, color: '#64748b', fontSize: '11px', lineHeight: 1.55 }}>
+                  <p style={{ margin: 0, color: '#83746b', fontSize: '12px', lineHeight: 1.55 }}>
                     {item.courseDescription}
                   </p>
                 )}
 
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '10px', color: '#475569', fontWeight: 700 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '12px', color: '#66574f', fontWeight: 700 }}>
                     <span>Course progress</span>
                     <span>{progress}%</span>
                   </div>

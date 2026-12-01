@@ -7,6 +7,9 @@ import ConfirmationModal from './auth/ConfirmationModal';
 const pageNames = {
   '/': 'Overview',
   '/courses': 'Courses',
+  '/batches': 'Batches',
+  '/enrollments': 'Enrollments',
+  '/fees': 'Fees & payments',
   '/students': 'Students',
   '/instructors': 'Instructors',
   '/certification': 'Certifications',

@@ -98,7 +98,7 @@ export default function ImportStudents() {
           <button
             type="button"
             onClick={() => navigate('/students')}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '10px', border: 0, background: 'transparent', color: '#64748b', fontSize: '12px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '10px', border: 0, background: 'transparent', color: '#83746b', fontSize: '12px', fontWeight: 700, cursor: 'pointer', padding: 0 }}
           >
             <ArrowLeft size={15} /> Back to students
           </button>
@@ -147,10 +147,10 @@ export default function ImportStudents() {
             </div>
           </label>
 
-          <div className="form-field full-width" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', border: '1px solid #e7ebf2', borderRadius: '9px', background: '#fafcff' }}>
+          <div className="form-field full-width" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', border: '1px solid #e7ebf2', borderRadius: '9px', background: '#fcf8f4' }}>
             <div>
-              <strong style={{ display: 'block', fontSize: '12px', color: '#26334a' }}>Create portal login accounts &amp; email credentials</strong>
-              <small style={{ fontWeight: 400, color: '#64748b', fontSize: '10px' }}>
+              <strong style={{ display: 'block', fontSize: '12px', color: '#44342d' }}>Create portal login accounts &amp; email credentials</strong>
+              <small style={{ fontWeight: 400, color: '#83746b', fontSize: '12px' }}>
                 Recommended OFF for old historical registers. You can provision individual portal logins later from the Student Directory.
               </small>
             </div>
