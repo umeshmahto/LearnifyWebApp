@@ -232,8 +232,8 @@ a { color: inherit; text-decoration: none; }
 .form-field { display: flex; flex-direction: column; gap: 7px; color: #5f6c82; font-size: 10px; font-weight: 700; }
 .form-field > span { display: flex; align-items: center; gap: 6px; }
 .form-field > span small { color: #a5adba; font-size: 8px; font-weight: 500; }
-.form-field input, .form-field textarea, .settings-field input { width: 100%; min-height: 38px; padding: 9px 11px; border: 1px solid #e7ebf2; border-radius: 7px; outline: 0; color: #36435a; background: #fff; font-size: 10px; font-weight: 400; resize: vertical; }
-.form-field input:focus, .form-field textarea:focus, .settings-field input:focus { border-color: #bfc8fa; box-shadow: 0 0 0 3px rgba(86,105,232,.07); }
+.form-field input, .form-field select, .form-field textarea, .settings-field input { width: 100%; min-height: 38px; padding: 9px 11px; border: 1px solid #e7ebf2; border-radius: 7px; outline: 0; color: #36435a; background: #fff; font-size: 10px; font-weight: 400; resize: vertical; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus, .settings-field input:focus { border-color: #bfc8fa; box-shadow: 0 0 0 3px rgba(86,105,232,.07); }
 .form-field input::placeholder, .form-field textarea::placeholder { color: #b0b8c4; }
 .full-width { grid-column: 1 / -1; }
 .file-input-wrap { min-height: 39px; display: flex; align-items: center; gap: 9px; padding: 6px 10px; border: 1px dashed #dce2ec; border-radius: 7px; color: #8e9ab0; }
@@ -1331,3 +1331,59 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 @media (prefers-reduced-motion: reduce) {
   .student-registration-screen * { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Phase 2: Enrollment & My Learning */
+.table-toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.table-filter-select { height: 36px; padding: 0 10px; border: 1px solid #e9edf3; border-radius: 8px; color: #3e4a60; background: #fff; font-size: 10px; outline: 0; }
+.table-filter-select:focus { border-color: #c9d0fa; box-shadow: 0 0 0 3px rgba(86,105,232,.06); }
+.progress-inline { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+.progress-track { flex: 1; height: 7px; overflow: hidden; border-radius: 999px; background: #eef2f7; }
+.progress-fill { height: 100%; border-radius: 999px; background: #277c76; transition: width .22s ease; }
+.progress-fill.completed { background: #1b9879; }
+.progress-label { min-width: 32px; color: #475569; font-size: 10px; font-weight: 700; text-align: right; }
+.status-pill.dropped { color: #b94a48; background: #fff0f0; }
+.status-pill.completed { color: #1b9879; background: #eaf8f2; }
+.my-learning-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.filter-tab-group { display: inline-flex; gap: 6px; padding: 4px; border: 1px solid #edf0f5; border-radius: 10px; background: #fff; }
+.filter-tab-group button { padding: 7px 13px; border: 0; border-radius: 7px; color: #64748b; background: transparent; font-size: 10px; font-weight: 700; cursor: pointer; }
+.filter-tab-group button.active { color: #277c76; background: #eaf7f5; }
+.learning-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+.learning-card { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border: 1px solid #edf0f5; border-radius: 14px; background: #fff; box-shadow: var(--shadow-soft); }
+.learning-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.learning-card-top h3 { margin: 4px 0 0; color: #26334a; font-family: Manrope; font-size: 15px; font-weight: 800; }
+.learning-card-meta { display: flex; flex-wrap: wrap; gap: 12px; color: #64748b; font-size: 10px; }
+.learning-card-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.learning-card-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+.learning-action-btn { padding: 7px 11px; border: 1px solid #e2e8f0; border-radius: 7px; color: #334155; background: #fff; font-size: 10px; font-weight: 700; cursor: pointer; transition: .15s ease; }
+.learning-action-btn:hover:not(:disabled) { border-color: #277c76; color: #277c76; background: #f2fbf9; }
+.learning-action-btn.primary { border-color: #277c76; color: #fff; background: #277c76; }
+.learning-action-btn.primary:hover:not(:disabled) { background: #1e635e; }
+.learning-action-btn.danger { color: #b94a48; }
+.learning-action-btn.danger:hover:not(:disabled) { border-color: #e6b8b7; background: #fff5f5; }
+.learning-action-btn:disabled { opacity: .55; cursor: not-allowed; }
+.overview-activity-list { display: flex; flex-direction: column; gap: 12px; }
+.overview-activity-row { display: flex; flex-direction: column; gap: 7px; padding: 12px 14px; border: 1px solid #eef2f6; border-radius: 10px; background: #fafcff; }
+.overview-activity-row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.overview-activity-row-top strong { color: #26334a; font-size: 12px; }
+.overview-activity-row-top small { color: #64748b; font-size: 10px; }
+.student-enrolled-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; color: #1b9879; background: #eaf8f2; font-size: 9px; font-weight: 700; }
+
+/* Phase 3: Attendance Management */
+.status-pill.present { color: #1b9879; background: #eaf8f2; }
+.status-pill.late { color: #b78332; background: #fff6e7; }
+.status-pill.absent { color: #b94a48; background: #fff0f0; }
+.status-pill.excused { color: #477e9a; background: #edf6fb; }
+.attendance-session-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 18px 22px; margin-bottom: 16px; }
+.attendance-session-fields { display: flex; flex-wrap: wrap; gap: 14px; flex: 1; }
+.attendance-session-fields .form-field { min-width: 210px; flex: 1; max-width: 320px; }
+.attendance-bulk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.attendance-choice-group { display: inline-flex; gap: 4px; }
+.attendance-choice-btn { padding: 5px 9px; border: 1px solid #e2e8f0; border-radius: 6px; color: #64748b; background: #fff; font-size: 9px; font-weight: 700; cursor: pointer; transition: .12s ease; }
+.attendance-choice-btn.selected.PRESENT { border-color: #1b9879; color: #1b9879; background: #eaf8f2; }
+.attendance-choice-btn.selected.LATE { border-color: #b78332; color: #b78332; background: #fff6e7; }
+.attendance-choice-btn.selected.ABSENT { border-color: #b94a48; color: #b94a48; background: #fff0f0; }
+.attendance-choice-btn.selected.EXCUSED { border-color: #477e9a; color: #477e9a; background: #edf6fb; }
+.attendance-remarks-input { width: 100%; min-width: 150px; height: 32px; padding: 0 9px; border: 1px solid #e7ebf2; border-radius: 6px; font-size: 10px; color: #36435a; outline: 0; }
+.attendance-remarks-input:focus { border-color: #bfc8fa; }
+.attendance-course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.attendance-course-card { padding: 16px 18px; border: 1px solid #edf0f5; border-radius: 12px; background: #fff; box-shadow: var(--shadow-soft); display: flex; flex-direction: column; gap: 10px; }

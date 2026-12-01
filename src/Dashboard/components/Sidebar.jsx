@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
-  Activity, Award, BookOpen, Briefcase, Calendar, Grid,
-  Settings, Shield, Users, X,
+  Activity, Award, BookOpen, Briefcase, Calendar, CreditCard, Grid,
+  Layers, Settings, Shield, Users, X,
 } from 'react-feather';
 import logo from '../../assets/learnify-mark.svg';
 import { useAuth } from '../../auth/AuthContext';
@@ -16,6 +16,9 @@ const adminSections = [
     items: [
       { label: 'Courses', path: '/courses', icon: BookOpen },
       { label: 'Students', path: '/students', icon: Users },
+      { label: 'Enrollments', path: '/enrollments', icon: Layers },
+      { label: 'Attendance', path: '/attendance', icon: Calendar },
+      { label: 'Fees & payments', path: '/fees', icon: CreditCard },
       { label: 'Instructors', path: '/instructors', icon: Users },
       { label: 'Certifications', path: '/certification', icon: Shield },
     ],
@@ -32,6 +35,7 @@ const studentSections = [
     { label: 'My learning', path: '/my-learning', icon: BookOpen },
     { label: 'Explore courses', path: '/courses', icon: Briefcase },
     { label: 'Attendance', path: '/attendance', icon: Calendar },
+    { label: 'Fees & payments', path: '/fees', icon: CreditCard },
     { label: 'Certifications', path: '/certification', icon: Award },
   ] },
   { title: 'Account', items: [{ label: 'My account', path: '/settings', icon: Settings }] },

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity, ArrowRight, ArrowUpRight, Award, BookOpen, Calendar,
-  CheckCircle, Clock, Layers, Shield, User, Users,
+  CheckCircle, Clock, CreditCard, Layers, Shield, User, Users,
 } from 'react-feather';
 import { Link } from 'react-router-dom';
 import {
@@ -42,17 +42,25 @@ function AdminOverview({ firstName, today }) {
   const [students, setStudents] = useState([]);
   const [studentTotal, setStudentTotal] = useState(null);
   const [courseTotal, setCourseTotal] = useState(null);
+  const [instructorTotal, setInstructorTotal] = useState(null);
+  const [activeInstructorCount, setActiveInstructorCount] = useState(0);
+  const [certificateTotal, setCertificateTotal] = useState(null);
+  const [issuedCertificateCount, setIssuedCertificateCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [courseError, setCourseError] = useState('');
   const [studentError, setStudentError] = useState('');
+  const [instructorError, setInstructorError] = useState('');
+  const [certificateError, setCertificateError] = useState('');
 
   useEffect(() => {
     let active = true;
     const loadDashboard = async () => {
       setLoading(true);
-      const [courseResult, studentResult] = await Promise.allSettled([
+      const [courseResult, studentResult, instructorResult, certificateResult] = await Promise.allSettled([
         masterApi.get('/course/get-list', { params: { offset: 0, limit: 100 } }),
         studentApi.get('/student/get-list', { params: { offset: 0, limit: 100 } }),
+        masterApi.get('/instructor/get-list', { params: { offset: 0, limit: 1 } }),
+        studentApi.get('/certificate/get-list', { params: { offset: 0, limit: 1 } }),
       ]);
       if (!active) return;
 
@@ -72,6 +80,24 @@ function AdminOverview({ firstName, today }) {
         setStudentError('');
       } else {
         setStudentError(studentResult.reason?.response?.data?.message || 'Student data could not be loaded.');
+      }
+
+      if (instructorResult.status === 'fulfilled') {
+        const list = unwrapList(instructorResult.value);
+        setInstructorTotal(getTotal(instructorResult.value, list));
+        setActiveInstructorCount(Number(instructorResult.value?.data?.activeCount ?? list.length));
+        setInstructorError('');
+      } else {
+        setInstructorError(instructorResult.reason?.response?.data?.message || 'Instructor data could not be loaded.');
+      }
+
+      if (certificateResult.status === 'fulfilled') {
+        const list = unwrapList(certificateResult.value);
+        setCertificateTotal(getTotal(certificateResult.value, list));
+        setIssuedCertificateCount(Number(certificateResult.value?.data?.issuedCount ?? list.length));
+        setCertificateError('');
+      } else {
+        setCertificateError(certificateResult.reason?.response?.data?.message || 'Certificate data could not be loaded.');
       }
       setLoading(false);
     };
@@ -127,21 +153,21 @@ function AdminOverview({ firstName, today }) {
         <article className="admin-metric-card">
           <span className="admin-metric-icon amber"><Users size={20} /></span>
           <span className="admin-metric-label">Instructors</span>
-          <strong className="metric-not-connected">Not connected</strong>
-          <small>Instructor directory API required</small>
+          <strong>{loading ? '—' : instructorTotal ?? '—'}</strong>
+          <small>{instructorError ? 'Instructor service unavailable' : `${activeInstructorCount} active faculty`}</small>
         </article>
         <article className="admin-metric-card">
           <span className="admin-metric-icon slate"><Award size={20} /></span>
           <span className="admin-metric-label">Certificates</span>
-          <strong className="metric-not-connected">Not connected</strong>
-          <small>Certificate service API required</small>
+          <strong>{loading ? '—' : certificateTotal ?? '—'}</strong>
+          <small>{certificateError ? 'Certificate service unavailable' : `${issuedCertificateCount} active issued`}</small>
         </article>
       </section>
 
-      {(courseError || studentError) && (
+      {(courseError || studentError || instructorError || certificateError) && (
         <div className="dashboard-inline-alert" role="status">
           <Activity size={17} />
-          <span>{[courseError, studentError].filter(Boolean).join(' ')}</span>
+          <span>{[courseError, studentError, instructorError, certificateError].filter(Boolean).join(' ')}</span>
           <Link to="/settings">Check API settings <ArrowUpRight size={14} /></Link>
         </div>
       )}
@@ -218,6 +244,11 @@ function AdminOverview({ firstName, today }) {
           <div className="analytics-heading"><div><span className="card-kicker">WORKSPACE MANAGEMENT</span><h2>Keep things moving</h2><p>Common administration tasks.</p></div></div>
           <Link to="/courses" className="admin-task-link"><span className="admin-task-icon teal"><BookOpen size={17} /></span><span><strong>Manage courses</strong><small>Review fees, duration and availability</small></span><ArrowUpRight size={16} /></Link>
           <Link to="/students" className="admin-task-link"><span className="admin-task-icon blue"><Users size={17} /></span><span><strong>Manage students</strong><small>Review registrations and learner records</small></span><ArrowUpRight size={16} /></Link>
+          <Link to="/enrollments" className="admin-task-link"><span className="admin-task-icon teal"><Layers size={17} /></span><span><strong>Manage enrolments</strong><small>Enrol learners and track course progress</small></span><ArrowUpRight size={16} /></Link>
+          <Link to="/attendance" className="admin-task-link"><span className="admin-task-icon blue"><Calendar size={17} /></span><span><strong>Mark attendance</strong><small>Record daily sessions and review register</small></span><ArrowUpRight size={16} /></Link>
+          <Link to="/instructors" className="admin-task-link"><span className="admin-task-icon slate"><Users size={17} /></span><span><strong>Manage instructors</strong><small>Maintain faculty profiles and course assignments</small></span><ArrowUpRight size={16} /></Link>
+          <Link to="/certification" className="admin-task-link"><span className="admin-task-icon teal"><Award size={17} /></span><span><strong>Issue certificates</strong><small>Generate and verify completion credentials</small></span><ArrowUpRight size={16} /></Link>
+          <Link to="/fees" className="admin-task-link"><span className="admin-task-icon blue"><CreditCard size={17} /></span><span><strong>Fees &amp; payments</strong><small>Record receipts and monitor pending fees</small></span><ArrowUpRight size={16} /></Link>
           <Link to="/settings" className="admin-task-link"><span className="admin-task-icon slate"><Shield size={17} /></span><span><strong>Review system settings</strong><small>Check backend and service connectivity</small></span><ArrowUpRight size={16} /></Link>
           <div className="admin-data-note"><CheckCircle size={16} /><span>Charts and counts use API responses. Unavailable modules are labelled instead of showing sample figures.</span></div>
         </aside>
@@ -229,28 +260,55 @@ function AdminOverview({ firstName, today }) {
 function StudentOverview({ firstName, registrationNo, email }) {
   const [courses, setCourses] = useState([]);
   const [courseTotal, setCourseTotal] = useState(0);
+  const [enrollments, setEnrollments] = useState([]);
+  const [attendanceSummary, setAttendanceSummary] = useState(null);
+  const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [catalogueError, setCatalogueError] = useState('');
 
   useEffect(() => {
     let active = true;
-    masterApi.get('/course/get-list', { params: { offset: 0, limit: 6 } })
-      .then((response) => {
-        if (!active) return;
-        const list = unwrapList(response);
+    Promise.allSettled([
+      masterApi.get('/course/get-list', { params: { offset: 0, limit: 6 } }),
+      studentApi.get('/enrollment/my-courses'),
+      studentApi.get('/attendance/my-attendance'),
+      studentApi.get('/certificate/my-certificates'),
+    ]).then(([courseResult, enrollmentResult, attendanceResult, certificateResult]) => {
+      if (!active) return;
+      if (courseResult.status === 'fulfilled') {
+        const list = unwrapList(courseResult.value).filter((course) => course.status !== false);
         setCourses(list.slice(0, 3));
-        setCourseTotal(getTotal(response, list));
+        setCourseTotal(getTotal(courseResult.value, list));
         setCatalogueError('');
-      })
-      .catch((error) => {
-        if (!active) return;
-        setCatalogueError(error.response?.status === 403
+      } else {
+        const error = courseResult.reason;
+        setCatalogueError(error?.response?.status === 403
           ? 'Your institution has not enabled the learner course catalogue for student accounts yet.'
           : 'The course catalogue could not be reached. Please try again later.');
-      })
-      .finally(() => { if (active) setLoading(false); });
+      }
+
+      if (enrollmentResult.status === 'fulfilled') {
+        const list = unwrapList(enrollmentResult.value).filter((item) => item.status !== 'DROPPED');
+        setEnrollments(list);
+      }
+
+      if (attendanceResult.status === 'fulfilled') {
+        setAttendanceSummary(attendanceResult.value?.data?.data || null);
+      }
+
+      if (certificateResult.status === 'fulfilled') {
+        const list = unwrapList(certificateResult.value).filter((item) => item.status === 'ISSUED');
+        setCertificates(list);
+      }
+      setLoading(false);
+    });
     return () => { active = false; };
   }, []);
+
+  const completedCount = enrollments.filter((item) => item.status === 'COMPLETED').length;
+  const activeCount = enrollments.filter((item) => item.status === 'ACTIVE').length;
+  const totalSessions = attendanceSummary?.totalSessions ?? 0;
+  const attendedSessions = (attendanceSummary?.presentCount ?? 0) + (attendanceSummary?.lateCount ?? 0);
 
   return (
     <div className="student-dashboard-content">
@@ -270,9 +328,9 @@ function StudentOverview({ firstName, registrationNo, email }) {
 
       <section className="student-learning-stats">
         <article className="student-learning-stat"><span className="student-stat-icon teal"><BookOpen size={19} /></span><div><small>Courses to explore</small><strong>{loading ? '—' : courseTotal}</strong><span>Available in your catalogue</span></div><Link to="/courses" aria-label="Explore courses"><ArrowUpRight size={17} /></Link></article>
-        <article className="student-learning-stat"><span className="student-stat-icon blue"><Activity size={19} /></span><div><small>My learning</small><strong>Not connected</strong><span>Enrollment data will appear here</span></div><Link to="/my-learning" aria-label="View my learning"><ArrowUpRight size={17} /></Link></article>
-        <article className="student-learning-stat"><span className="student-stat-icon amber"><Calendar size={19} /></span><div><small>Attendance</small><strong>Not connected</strong><span>Attendance service required</span></div><Link to="/attendance" aria-label="View attendance"><ArrowUpRight size={17} /></Link></article>
-        <article className="student-learning-stat"><span className="student-stat-icon violet"><Award size={19} /></span><div><small>Certificates</small><strong>View records</strong><span>Check your achievements</span></div><Link to="/certification" aria-label="View certificates"><ArrowUpRight size={17} /></Link></article>
+        <article className="student-learning-stat"><span className="student-stat-icon blue"><Activity size={19} /></span><div><small>My learning</small><strong>{loading ? '—' : enrollments.length}</strong><span>{enrollments.length ? `${activeCount} active · ${completedCount} completed` : 'No enrolments yet'}</span></div><Link to="/my-learning" aria-label="View my learning"><ArrowUpRight size={17} /></Link></article>
+        <article className="student-learning-stat"><span className="student-stat-icon amber"><Calendar size={19} /></span><div><small>Attendance</small><strong>{loading ? '—' : totalSessions ? `${attendanceSummary.attendancePercentage}%` : 'No sessions'}</strong><span>{totalSessions ? `${attendedSessions} of ${totalSessions} sessions attended` : 'No sessions marked yet'}</span></div><Link to="/attendance" aria-label="View attendance"><ArrowUpRight size={17} /></Link></article>
+        <article className="student-learning-stat"><span className="student-stat-icon violet"><Award size={19} /></span><div><small>Certificates</small><strong>{loading ? '—' : certificates.length}</strong><span>{certificates.length ? 'Issued credentials ready' : 'No certificates issued yet'}</span></div><Link to="/certification" aria-label="View certificates"><ArrowUpRight size={17} /></Link></article>
       </section>
 
       <section className="student-dashboard-section">
@@ -291,13 +349,30 @@ function StudentOverview({ firstName, registrationNo, email }) {
 
       <section className="student-dashboard-bottom">
         <article className="surface-card student-progress-card">
-          <div className="student-section-heading"><div><span className="card-kicker">YOUR PROGRESS</span><h2>Learning activity</h2><p>Your enrolled courses and progress will be summarised here.</p></div><span className="student-progress-icon"><Activity size={18} /></span></div>
-          <div className="student-no-activity"><span><Clock size={22} /></span><div><strong>No learning activity to show yet</strong><p>After you enrol in a course, your lessons, completion progress and recent activity will appear in this space.</p><Link to="/courses">Find your first course <ArrowRight size={14} /></Link></div></div>
+          <div className="student-section-heading"><div><span className="card-kicker">YOUR PROGRESS</span><h2>Learning activity</h2><p>Your enrolled courses and completion progress.</p></div><Link to="/my-learning" className="text-action">Open My learning <ArrowRight size={15} /></Link></div>
+          {enrollments.length ? (
+            <div className="overview-activity-list">
+              {enrollments.slice(0, 4).map((item) => (
+                <div className="overview-activity-row" key={item.id || item.enrollmentCode}>
+                  <div className="overview-activity-row-top">
+                    <strong>{item.courseName}</strong>
+                    <small>{item.progressPercent ?? 0}% · {item.status === 'COMPLETED' ? 'Completed' : 'In progress'}</small>
+                  </div>
+                  <div className="progress-track">
+                    <div className={`progress-fill ${item.status === 'COMPLETED' ? 'completed' : ''}`} style={{ width: `${item.progressPercent ?? 0}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="student-no-activity"><span><Clock size={22} /></span><div><strong>No learning activity to show yet</strong><p>After you enrol in a course, your lessons, completion progress and recent activity will appear in this space.</p><Link to="/courses">Find your first course <ArrowRight size={14} /></Link></div></div>
+          )}
         </article>
         <aside className="surface-card student-quick-links">
           <span className="card-kicker">STUDENT SERVICES</span><h2>Quick access</h2>
           <Link to="/my-learning"><BookOpen size={17} /><span><strong>My learning</strong><small>Enrolled courses and progress</small></span><ArrowUpRight size={15} /></Link>
           <Link to="/attendance"><Calendar size={17} /><span><strong>Attendance</strong><small>Class attendance records</small></span><ArrowUpRight size={15} /></Link>
+          <Link to="/fees"><CreditCard size={17} /><span><strong>Fees &amp; payments</strong><small>Balances and fee receipts</small></span><ArrowUpRight size={15} /></Link>
           <Link to="/certification"><Award size={17} /><span><strong>Certificates</strong><small>Completed course credentials</small></span><ArrowUpRight size={15} /></Link>
           <Link to="/settings"><Shield size={17} /><span><strong>My account</strong><small>Profile and account information</small></span><ArrowUpRight size={15} /></Link>
         </aside>

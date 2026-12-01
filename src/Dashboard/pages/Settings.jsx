@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle, Cloud, Database, Globe, BookOpen, RefreshCw, Save, Server, Shield, Sliders, Users, Zap } from 'react-feather';
-import { applyApiConfig, checkApiConnection } from '../../services/apiClient';
+import { AlertCircle, Check, CheckCircle, Cloud, Database, Globe, BookOpen, Lock, RefreshCw, Save, Server, Shield, Sliders, Users, Zap } from 'react-feather';
+import { toast, ToastContainer } from 'react-toastify';
+import { useAuth } from '../../auth/AuthContext';
+import { api, applyApiConfig, checkApiConnection } from '../../services/apiClient';
 import { environmentConfig, getRuntimeConfig, resetRuntimeConfig } from '../../config/runtimeConfig';
+import 'react-toastify/dist/ReactToastify.css';
 
 const fieldDefinitions = [
   { key: 'apiBaseUrl', label: 'Backend base URL', placeholder: 'http://localhost:8080', hint: 'Root URL for your Spring Boot backend. Do not include a trailing slash.' },
@@ -12,11 +15,17 @@ const fieldDefinitions = [
 ];
 
 export default function Settings() {
+  const { login } = useAuth();
   const [config, setConfig] = useState(() => getRuntimeConfig());
   const [saved, setSaved] = useState(false);
   const [testing, setTesting] = useState(false);
   const [connection, setConnection] = useState({ status: 'idle', message: 'Connection has not been tested in this session.' });
   const [activeTab, setActiveTab] = useState('api');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
 
   useEffect(() => { setConfig(getRuntimeConfig()); }, []);
 
@@ -74,8 +83,35 @@ export default function Settings() {
     }
   };
 
+  const handlePasswordSubmit = async (event) => {
+    event.preventDefault();
+    setPasswordError('');
+    if (newPassword.length < 8) {
+      setPasswordError('New password must be at least 8 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError('New password and confirmation do not match.');
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const response = await api.post('/api/user/change-password', { currentPassword, newPassword });
+      if (response.data?.token) login(response.data.token);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      toast.success(response.data?.message || 'Administrator password updated.');
+    } catch (requestError) {
+      setPasswordError(requestError.response?.data?.message || 'Unable to update password.');
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
   return (
     <div className="dashboard-page settings-page">
+      <ToastContainer position="top-right" autoClose={2800} />
       <div className="page-heading">
         <div><div className="eyebrow"><span className="eyebrow-dot" /> PLATFORM CONTROL</div><h1>System settings</h1><p>Manage the institution workspace and its connection to your backend services.</p></div>
         <span className="environment-chip"><span /> {import.meta.env.MODE.toUpperCase()} ENVIRONMENT</span>
@@ -127,15 +163,41 @@ export default function Settings() {
           )}
 
           {activeTab === 'security' && (
-            <article className="surface-card settings-card informational-settings">
-              <div className="settings-card-heading"><div className="settings-card-icon"><Shield size={19} /></div><div><h2>Security baseline</h2><p>Current frontend authentication behaviour and recommended backend controls.</p></div></div>
-              <div className="security-check-list">
-                <div><CheckCircle size={17} /><span><strong>JWT bearer authentication</strong><small>Stored token is attached to protected API requests by a shared Axios interceptor.</small></span></div>
-                <div><CheckCircle size={17} /><span><strong>Role-based route guards</strong><small>Admin-only screens are protected in the frontend. Enforce the same permissions in Spring Security.</small></span></div>
-                <div><AlertCircle size={17} /><span><strong>Token storage</strong><small>The current app uses browser localStorage. For higher security, consider a backend-managed HttpOnly, Secure, SameSite cookie session.</small></span></div>
-                <div><AlertCircle size={17} /><span><strong>Transport security</strong><small>Use HTTPS in production and configure an explicit CORS allowlist in Spring Boot.</small></span></div>
-              </div>
-            </article>
+            <>
+              <article className="surface-card settings-card informational-settings">
+                <div className="settings-card-heading"><div className="settings-card-icon"><Shield size={19} /></div><div><h2>Security baseline</h2><p>Current frontend authentication behaviour and recommended backend controls.</p></div></div>
+                <div className="security-check-list">
+                  <div><CheckCircle size={17} /><span><strong>JWT bearer authentication</strong><small>Stored token is attached to protected API requests by a shared Axios interceptor.</small></span></div>
+                  <div><CheckCircle size={17} /><span><strong>Role-based route guards</strong><small>Admin-only screens are protected in the frontend and enforced in Spring Security.</small></span></div>
+                  <div><AlertCircle size={17} /><span><strong>Token storage</strong><small>The current app uses browser localStorage. For higher security, consider a backend-managed HttpOnly, Secure, SameSite cookie session.</small></span></div>
+                  <div><AlertCircle size={17} /><span><strong>Transport security</strong><small>Use HTTPS in production and configure an explicit CORS allowlist in Spring Boot.</small></span></div>
+                </div>
+              </article>
+
+              <article className="surface-card settings-card" style={{ marginTop: '18px' }}>
+                <div className="settings-card-heading"><div className="settings-card-icon"><Lock size={19} /></div><div><h2>Change administrator password</h2><p>Rotate your administrator password and refresh your current session token.</p></div></div>
+                <form onSubmit={handlePasswordSubmit} className="course-form-grid">
+                  <label className="form-field full-width">
+                    <span>Current password</span>
+                    <input required type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="Enter current password" />
+                  </label>
+                  <label className="form-field">
+                    <span>New password <small>Min 8 characters</small></span>
+                    <input required type="password" minLength={8} maxLength={72} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Enter new password" />
+                  </label>
+                  <label className="form-field">
+                    <span>Confirm new password</span>
+                    <input required type="password" minLength={8} maxLength={72} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Repeat new password" />
+                  </label>
+                  {passwordError && <div className="form-error full-width">{passwordError}</div>}
+                  <div className="form-actions full-width">
+                    <button className="button-primary" type="submit" disabled={changingPassword}>
+                      {changingPassword ? <RefreshCw className="spin" size={16} /> : <Check size={16} />} {changingPassword ? 'Updating…' : 'Update password'}
+                    </button>
+                  </div>
+                </form>
+              </article>
+            </>
           )}
 
           {activeTab === 'about' && (
