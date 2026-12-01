@@ -22,6 +22,7 @@ const PAGE_SIZE = 10;
 const emptyForm = {
   studentId: '',
   courseId: '',
+  batchId: '',
   batchName: '',
   notes: '',
 };
@@ -144,6 +145,7 @@ export default function Enrollments() {
       await studentApi.post('/enrollment/add', {
         studentId: Number(form.studentId),
         courseId: Number(form.courseId),
+        ...(form.batchId ? { batchId: Number(form.batchId) } : {}),
         batchName: form.batchName.trim() || null,
         notes: form.notes.trim() || null,
       });
@@ -167,6 +169,7 @@ export default function Enrollments() {
       await studentApi.put(`/enrollment/update/${editingEnrollment.id}`, {
         progressPercent: Number(editingEnrollment.progressPercent),
         status: editingEnrollment.status,
+        ...(editingEnrollment.batchId ? { batchId: Number(editingEnrollment.batchId) } : {}),
         batchName: editingEnrollment.batchName,
         notes: editingEnrollment.notes,
       });
@@ -179,6 +182,13 @@ export default function Enrollments() {
       setSubmitting(false);
     }
   };
+
+  const selectedCreateCourse = courses.find((c) => String(c.id) === String(form.courseId));
+  const createCourseBatches = Array.isArray(selectedCreateCourse?.batches) ? selectedCreateCourse.batches : [];
+  const editingCourse = editingEnrollment
+    ? courses.find((c) => Number(c.id) === Number(editingEnrollment.courseDbId))
+    : null;
+  const editCourseBatches = Array.isArray(editingCourse?.batches) ? editingCourse.batches : [];
 
   return (
     <div className="dashboard-page">
@@ -241,7 +251,11 @@ export default function Enrollments() {
             </label>
             <label className="form-field">
               <span>Course</span>
-              <select required value={form.courseId} onChange={(e) => setForm((c) => ({ ...c, courseId: e.target.value }))}>
+              <select
+                required
+                value={form.courseId}
+                onChange={(e) => setForm((c) => ({ ...c, courseId: e.target.value, batchId: '', batchName: '' }))}
+              >
                 <option value="">Select an active course</option>
                 {courses.map((course) => (
                   <option key={course.id} value={course.id}>
@@ -250,10 +264,24 @@ export default function Enrollments() {
                 ))}
               </select>
             </label>
-            <label className="form-field">
-              <span>Batch / cohort <small>Optional</small></span>
-              <input maxLength={80} value={form.batchName} onChange={(e) => setForm((c) => ({ ...c, batchName: e.target.value }))} placeholder="e.g. 2026-Q4 Morning" />
-            </label>
+            {createCourseBatches.length > 0 ? (
+              <label className="form-field">
+                <span>Batch <small>With batch instructor</small></span>
+                <select value={form.batchId} onChange={(e) => setForm((c) => ({ ...c, batchId: e.target.value }))}>
+                  <option value="">Select a batch (optional)</option>
+                  {createCourseBatches.map((batch) => (
+                    <option key={batch.id} value={batch.id} disabled={!batch.joinable}>
+                      {batch.batchName} · {batch.instructorName || 'No instructor'} ({batch.status}{!batch.joinable ? ' - Closed/Full' : ''})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label className="form-field">
+                <span>Batch / cohort <small>Optional</small></span>
+                <input maxLength={80} value={form.batchName} onChange={(e) => setForm((c) => ({ ...c, batchName: e.target.value }))} placeholder="e.g. 2026-Q4 Morning" />
+              </label>
+            )}
             <label className="form-field full-width">
               <span>Notes <small>Optional</small></span>
               <textarea rows="2" maxLength={500} value={form.notes} onChange={(e) => setForm((c) => ({ ...c, notes: e.target.value }))} placeholder="Admission remarks or schedule notes" />
@@ -344,7 +372,14 @@ export default function Enrollments() {
                       </span>
                     </div>
                   </td>
-                  <td>{item.batchName || '—'}</td>
+                  <td>
+                    <div className="table-primary-cell">
+                      <span>
+                        <strong>{item.batchName || '—'}</strong>
+                        {item.batchSchedule && <small>{item.batchSchedule}</small>}
+                      </span>
+                    </div>
+                  </td>
                   <td>
                     <div className="progress-inline">
                       <div className="progress-track">
@@ -367,9 +402,11 @@ export default function Enrollments() {
                           id: item.id,
                           enrollmentCode: item.enrollmentCode,
                           studentName: item.studentName,
+                          courseDbId: item.courseDbId,
                           courseName: item.courseName,
                           progressPercent: item.progressPercent ?? 0,
                           status: item.status || 'ACTIVE',
+                          batchId: item.batchId ? String(item.batchId) : '',
                           batchName: item.batchName || '',
                           notes: item.notes || '',
                         })}
@@ -438,10 +475,24 @@ export default function Enrollments() {
                   onChange={(e) => setEditingEnrollment((c) => ({ ...c, progressPercent: e.target.value }))}
                 />
               </label>
-              <label className="form-field full-width">
-                <span>Batch / cohort</span>
-                <input maxLength={80} value={editingEnrollment.batchName} onChange={(e) => setEditingEnrollment((c) => ({ ...c, batchName: e.target.value }))} placeholder="Optional batch label" />
-              </label>
+              {editCourseBatches.length > 0 ? (
+                <label className="form-field full-width">
+                  <span>Batch</span>
+                  <select value={editingEnrollment.batchId} onChange={(e) => setEditingEnrollment((c) => ({ ...c, batchId: e.target.value }))}>
+                    <option value="">Keep current / unassigned</option>
+                    {editCourseBatches.map((batch) => (
+                      <option key={batch.id} value={batch.id}>
+                        {batch.batchName} · {batch.instructorName || 'No instructor'} ({batch.status})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <label className="form-field full-width">
+                  <span>Batch / cohort</span>
+                  <input maxLength={80} value={editingEnrollment.batchName} onChange={(e) => setEditingEnrollment((c) => ({ ...c, batchName: e.target.value }))} placeholder="Optional batch label" />
+                </label>
+              )}
               <label className="form-field full-width">
                 <span>Notes</span>
                 <textarea rows="3" maxLength={500} value={editingEnrollment.notes} onChange={(e) => setEditingEnrollment((c) => ({ ...c, notes: e.target.value }))} />

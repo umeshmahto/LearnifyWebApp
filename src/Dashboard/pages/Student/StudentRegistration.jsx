@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import {
   ArrowLeft,
@@ -16,6 +16,7 @@ import {
   User,
   X,
 } from 'react-feather';
+import { useAuth } from '../../../auth/AuthContext';
 import { studentApi } from '../../../services/apiClient';
 import AuthLayout from '../../components/auth/AuthLayout';
 import OTPModal from './OTPModal';
@@ -25,11 +26,11 @@ import {
   INDIAN_UNION_TERRITORIES,
 } from '../../../data/indiaLocations';
 
-const createInitialForm = () => ({
+const createInitialForm = (googleProfile = null) => ({
   regNo: '',
-  firstName: '',
+  firstName: googleProfile?.givenName || '',
   middleName: '',
-  lastName: '',
+  lastName: googleProfile?.familyName || '',
   dob: '',
   gender: '',
   streetAddress: '',
@@ -37,11 +38,12 @@ const createInitialForm = () => ({
   state: '',
   country: 'India',
   zipcode: '',
-  email: '',
+  email: googleProfile?.email || '',
   phone: '',
   image: null,
 });
 
+// eslint-disable-next-line react/prop-types
 function RegistrationField({ label, htmlFor, required = false, hint, children, className = '' }) {
   return (
     <div className={`registration-field ${className}`.trim()}>
@@ -55,6 +57,7 @@ function RegistrationField({ label, htmlFor, required = false, hint, children, c
   );
 }
 
+// eslint-disable-next-line react/prop-types
 function SectionHeading({ icon: Icon, title, description }) {
   return (
     <div className="registration-section-heading">
@@ -69,12 +72,16 @@ function SectionHeading({ icon: Icon, title, description }) {
 
 function StudentRegistration() {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState(createInitialForm);
+  const location = useLocation();
+  const { login } = useAuth();
+  const [googleProfile, setGoogleProfile] = useState(() => location.state?.googleProfile || null);
+  const [formData, setFormData] = useState(() => createInitialForm(location.state?.googleProfile || null));
   const [imagePreview, setImagePreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState('');
   const [isOtpModalOpen, setIsOtpModalOpen] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState('');
+  const [signedInAfterRegistration, setSignedInAfterRegistration] = useState(false);
 
   useEffect(() => () => {
     if (imagePreview) URL.revokeObjectURL(imagePreview);
@@ -132,8 +139,10 @@ function StudentRegistration() {
     return payload;
   };
 
-  const resetForm = () => {
-    setFormData(createInitialForm());
+  const resetForm = (preserveGoogle = true) => {
+    const activeGoogle = preserveGoogle ? googleProfile : null;
+    if (!preserveGoogle) setGoogleProfile(null);
+    setFormData(createInitialForm(activeGoogle));
     setImagePreview(null);
     setOtp('');
     const fileInput = document.getElementById('registration-image');
@@ -146,14 +155,16 @@ function StudentRegistration() {
     ));
     if (!hasEnteredData) return;
     if (window.confirm('Clear all information entered in this form?')) {
-      resetForm();
+      resetForm(true);
       setRegistrationSuccess('');
+      setSignedInAfterRegistration(false);
     }
   };
 
   const handleRegister = async (event) => {
     event.preventDefault();
     setRegistrationSuccess('');
+    setSignedInAfterRegistration(false);
 
     if (!/^[6-9]\d{9}$/.test(formData.phone)) {
       toast.error('Enter a valid 10-digit Indian mobile number.');
@@ -166,6 +177,24 @@ function StudentRegistration() {
 
     setLoading(true);
     try {
+      if (googleProfile?.idToken) {
+        const payload = createRegistrationPayload(false);
+        payload.append('googleIdToken', googleProfile.idToken);
+        const response = await studentApi.post('/student/google-register', payload, {
+          skipAuth: true,
+        });
+        const registrationNo = response.data?.data?.regNo || response.data?.regNo || '';
+        if (response.data?.token) {
+          login(response.data.token);
+          setSignedInAfterRegistration(true);
+        }
+        setGoogleProfile(null);
+        setRegistrationSuccess(registrationNo);
+        resetForm(false);
+        toast.success('Student account created and signed in with Google.');
+        return;
+      }
+
       await studentApi.post('/student/initiate-registration', createRegistrationPayload(), {
         skipAuth: true,
       });
@@ -237,9 +266,12 @@ function StudentRegistration() {
             <span>01</span>
             <div><strong>Your details</strong><small>Personal information</small></div>
           </div>
-          <div className="registration-process-step">
+          <div className={`registration-process-step ${googleProfile ? 'is-complete' : ''}`}>
             <span>02</span>
-            <div><strong>Email verification</strong><small>Verify your email address</small></div>
+            <div>
+              <strong>{googleProfile ? 'Google verified' : 'Email verification'}</strong>
+              <small>{googleProfile ? 'Email confirmed via Google' : 'Verify your email address'}</small>
+            </div>
           </div>
           <div className="registration-process-step">
             <span>03</span>
@@ -258,7 +290,9 @@ function StudentRegistration() {
                   : 'Your details have been submitted successfully. You can now return to the student portal.'}
               </p>
             </div>
-            <button type="button" onClick={() => navigate('/student-login')}>Go to sign in <ArrowRight size={14} /></button>
+            <button type="button" onClick={() => navigate(signedInAfterRegistration ? '/' : '/student-login')}>
+              {signedInAfterRegistration ? 'Open student dashboard' : 'Go to sign in'} <ArrowRight size={14} />
+            </button>
           </div>
         )}
 
@@ -363,10 +397,27 @@ function StudentRegistration() {
                   <input className="registration-control" id="phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="98765 43210" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" value={formData.phone} onChange={handleChange} required />
                 </div>
               </RegistrationField>
-              <RegistrationField label="Email address" htmlFor="email" required>
+              <RegistrationField
+                label="Email address"
+                htmlFor="email"
+                required
+                hint={googleProfile ? 'Verified with Google Sign-In' : undefined}
+              >
                 <div className="registration-control-with-icon">
                   <Mail size={16} />
-                  <input className="registration-control registration-control-plain" id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={formData.email} onChange={handleChange} maxLength={120} required />
+                  <input
+                    className="registration-control registration-control-plain"
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    readOnly={Boolean(googleProfile)}
+                    maxLength={120}
+                    required
+                  />
                 </div>
               </RegistrationField>
             </div>
@@ -403,7 +454,9 @@ function StudentRegistration() {
             <div className="registration-form-actions">
               <button type="button" className="registration-reset-button" onClick={handleReset}>Clear form</button>
               <button type="submit" className="registration-submit-button" disabled={loading}>
-                {loading ? <><span className="auth-button-spinner" /> Sending…</> : <>Continue to verification <ArrowRight size={15} /></>}
+                {loading
+                  ? <><span className="auth-button-spinner" /> {googleProfile ? 'Creating account…' : 'Sending…'}</>
+                  : <>{googleProfile ? 'Complete registration' : 'Continue to verification'} <ArrowRight size={15} /></>}
               </button>
             </div>
           </div>

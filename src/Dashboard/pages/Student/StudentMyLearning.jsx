@@ -186,7 +186,7 @@ export default function StudentMyLearning() {
                 <div className="learning-card-meta">
                   <span><Clock size={13} /> {item.courseDuration || 'Self-paced'}</span>
                   {item.instructorName && <span><User size={13} /> {item.instructorName}</span>}
-                  {item.batchName && <span><Layers size={13} /> {item.batchName}</span>}
+                  {item.batchName && <span><Layers size={13} /> {item.batchName}{item.batchSchedule ? ` · ${item.batchSchedule}` : ''}</span>}
                   <span><Calendar size={13} /> Enrolled {formatDate(item.enrolledAt)}</span>
                 </div>
 

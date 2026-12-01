@@ -15,6 +15,7 @@ const adminSections = [
     title: 'Academic management',
     items: [
       { label: 'Courses', path: '/courses', icon: BookOpen },
+      { label: 'Batches', path: '/batches', icon: Layers },
       { label: 'Students', path: '/students', icon: Users },
       { label: 'Enrollments', path: '/enrollments', icon: Layers },
       { label: 'Attendance', path: '/attendance', icon: Calendar },

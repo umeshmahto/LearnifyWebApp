@@ -47,6 +47,7 @@ export default function AdminAttendance() {
   const [activeTab, setActiveTab] = useState('mark');
   const [courses, setCourses] = useState([]);
   const [selectedCourseId, setSelectedCourseId] = useState('');
+  const [selectedBatchId, setSelectedBatchId] = useState('');
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [roster, setRoster] = useState([]);
   const [rosterLoading, setRosterLoading] = useState(false);
@@ -100,7 +101,11 @@ export default function AdminAttendance() {
     setRosterError('');
     try {
       const response = await studentApi.get('/attendance/session-sheet', {
-        params: { courseId: Number(selectedCourseId), date: selectedDate },
+        params: {
+          courseId: Number(selectedCourseId),
+          ...(selectedBatchId ? { batchId: Number(selectedBatchId) } : {}),
+          date: selectedDate,
+        },
       });
       const list = response.data?.data;
       setRoster(Array.isArray(list) ? list : []);
@@ -110,7 +115,7 @@ export default function AdminAttendance() {
     } finally {
       setRosterLoading(false);
     }
-  }, [selectedCourseId, selectedDate]);
+  }, [selectedCourseId, selectedBatchId, selectedDate]);
 
   useEffect(() => {
     loadSessionSheet();
@@ -178,6 +183,7 @@ export default function AdminAttendance() {
     try {
       const response = await studentApi.post('/attendance/mark-bulk', {
         courseId: Number(selectedCourseId),
+        ...(selectedBatchId ? { batchId: Number(selectedBatchId) } : {}),
         attendanceDate: selectedDate,
         entries: roster.map((entry) => ({
           studentId: entry.studentId,
@@ -193,6 +199,9 @@ export default function AdminAttendance() {
       setSaving(false);
     }
   };
+
+  const selectedCourse = courses.find((c) => String(c.id) === String(selectedCourseId));
+  const sessionBatches = Array.isArray(selectedCourse?.batches) ? selectedCourse.batches : [];
 
   return (
     <div className="dashboard-page">
@@ -216,7 +225,13 @@ export default function AdminAttendance() {
             <div className="attendance-session-fields">
               <label className="form-field">
                 <span>Course</span>
-                <select value={selectedCourseId} onChange={(e) => setSelectedCourseId(e.target.value)}>
+                <select
+                  value={selectedCourseId}
+                  onChange={(e) => {
+                    setSelectedCourseId(e.target.value);
+                    setSelectedBatchId('');
+                  }}
+                >
                   <option value="">Select course</option>
                   {courses.map((course) => (
                     <option key={course.id} value={course.id}>
@@ -225,6 +240,19 @@ export default function AdminAttendance() {
                   ))}
                 </select>
               </label>
+              {sessionBatches.length > 0 && (
+                <label className="form-field">
+                  <span>Batch</span>
+                  <select value={selectedBatchId} onChange={(e) => setSelectedBatchId(e.target.value)}>
+                    <option value="">All batches</option>
+                    {sessionBatches.map((batch) => (
+                      <option key={batch.id} value={batch.id}>
+                        {batch.batchName}{batch.instructorName ? ` · ${batch.instructorName}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label className="form-field">
                 <span>Session date</span>
                 <input
@@ -436,7 +464,7 @@ export default function AdminAttendance() {
                       <div className="table-primary-cell">
                         <span>
                           <strong>{record.courseName}</strong>
-                          <small>{record.courseCode}</small>
+                          <small>{record.courseCode}{record.batchName ? ` · ${record.batchName}` : ''}</small>
                         </span>
                       </div>
                     </td>

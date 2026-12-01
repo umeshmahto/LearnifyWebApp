@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import Sidebar from './Dashboard/components/Sidebar';
 import Header from './Dashboard/components/Header';
 import Courses from './Dashboard/pages/Courses/Courses';
+import Batches from './Dashboard/pages/Batches';
 import Students from './Dashboard/pages/Student/Students';
 import Instructors from './Dashboard/pages/Instructors';
 import Enrollments from './Dashboard/pages/Enrollments';
@@ -69,6 +70,7 @@ function AppContent() {
 
             <Route path="/" element={<ProtectedRoute allowedRoles={allRoles}><Overview /></ProtectedRoute>} />
             <Route path="/courses" element={<ProtectedRoute allowedRoles={['ROLE_ADMIN', 'ROLE_STUDENT', 'ROLE_USER']}><RoleAwareCourses /></ProtectedRoute>} />
+            <Route path="/batches" element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']}><Batches /></ProtectedRoute>} />
             <Route path="/students/*" element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']}><Students /></ProtectedRoute>} />
             <Route path="/enrollments" element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']}><Enrollments /></ProtectedRoute>} />
             <Route path="/instructors" element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']}><Instructors /></ProtectedRoute>} />

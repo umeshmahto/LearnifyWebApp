@@ -315,7 +315,7 @@ export default function Instructors() {
                 <th>EMPLOYEE ID</th>
                 <th>SPECIALIZATION</th>
                 <th>PHONE</th>
-                <th>COURSES</th>
+                <th>COURSES / BATCHES</th>
                 <th>STATUS</th>
                 <th className="actions-column">ACTIONS</th>
               </tr>
@@ -354,7 +354,7 @@ export default function Instructors() {
                     </div>
                   </td>
                   <td>{instructor.phone || '—'}</td>
-                  <td>{instructor.assignedCourseCount ?? 0}</td>
+                  <td>{instructor.assignedCourseCount ?? 0} courses · {instructor.assignedBatchCount ?? 0} batches</td>
                   <td>
                     <span className={`status-pill ${instructor.status === false ? 'inactive' : 'active'}`}>
                       <i />{instructor.status === false ? 'Inactive' : 'Active'}
@@ -444,7 +444,7 @@ export default function Instructors() {
               <div><span>Status</span><strong>{viewingInstructor.status === false ? 'Inactive' : 'Active'}</strong></div>
               <div className="detail-wide"><span>Email</span><strong>{viewingInstructor.email || '—'}</strong></div>
               <div><span>Phone</span><strong>{viewingInstructor.phone || '—'}</strong></div>
-              <div><span>Assigned courses</span><strong>{viewingInstructor.assignedCourseCount ?? 0}</strong></div>
+              <div><span>Teaching load</span><strong>{viewingInstructor.assignedCourseCount ?? 0} courses · {viewingInstructor.assignedBatchCount ?? 0} batches</strong></div>
               <div><span>Specialization</span><strong>{viewingInstructor.specialization || '—'}</strong></div>
               <div><span>Qualification</span><strong>{viewingInstructor.qualification || '—'}</strong></div>
               <div><span>Experience</span><strong>{viewingInstructor.experienceYears != null ? `${viewingInstructor.experienceYears} years` : '—'}</strong></div>

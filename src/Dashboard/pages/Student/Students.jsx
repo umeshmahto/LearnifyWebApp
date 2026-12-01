@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Route, Routes, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, Key, Plus, Search, Users, X } from 'react-feather';
+import { AlertCircle, Eye, Key, Plus, Search, Upload, Users, X } from 'react-feather';
 import { toast, ToastContainer } from 'react-toastify';
 import AddStudent from './AddStudent';
+import ImportStudents from './ImportStudents';
 import { api, studentApi } from '../../../services/apiClient';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -81,7 +82,7 @@ function StudentList() {
   return (
     <div className="dashboard-page">
       <ToastContainer position="top-right" autoClose={3000} />
-      <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> LEARNER ADMINISTRATION</div><h1>Students</h1><p>Manage registered learners and review their institution records.</p></div><button className="button-primary" type="button" onClick={() => navigate('addstudent')}><Plus size={17} /> Add student</button></div>
+      <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> LEARNER ADMINISTRATION</div><h1>Students</h1><p>Manage registered learners and review their institution records.</p></div><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}><button className="button-secondary" type="button" onClick={() => navigate('import')}><Upload size={16} /> Import old records</button><button className="button-primary" type="button" onClick={() => navigate('addstudent')}><Plus size={17} /> Add student</button></div></div>
       <div className="student-summary-grid"><div className="student-summary-card"><span className="student-summary-icon blue"><Users size={18} /></span><div><small>Total registered students</small><strong>{loading ? '—' : totalItems}</strong></div></div><div className="student-summary-card"><span className="student-summary-icon green"><Users size={18} /></span><div><small>Records on this page</small><strong>{loading ? '—' : students.length}</strong></div></div><div className="student-summary-card"><span className="student-summary-icon amber"><Search size={18} /></span><div><small>Matching records</small><strong>{loading ? '—' : filteredStudents.length}</strong></div></div></div>
       <section className="surface-card data-table-card">
         <div className="table-toolbar"><div><h2>Student directory</h2><p>Live records retrieved from the student service.</p></div><label className="table-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search this page by name, ID or email…" /></label></div>
@@ -100,5 +101,5 @@ function StudentList() {
 }
 
 export default function Students() {
-  return <Routes><Route index element={<StudentList />} /><Route path="addstudent" element={<AddStudent />} /></Routes>;
+  return <Routes><Route index element={<StudentList />} /><Route path="addstudent" element={<AddStudent />} /><Route path="import" element={<ImportStudents />} /></Routes>;
 }
