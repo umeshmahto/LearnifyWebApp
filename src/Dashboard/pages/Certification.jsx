@@ -244,7 +244,7 @@ function StudentCertifications() {
                 </div>
 
                 {cert.remarks && (
-                  <p style={{ margin: 0, color: '#64748b', fontSize: '11px', lineHeight: 1.55 }}>{cert.remarks}</p>
+                  <p style={{ margin: 0, color: '#83746b', fontSize: '12px', lineHeight: 1.55 }}>{cert.remarks}</p>
                 )}
 
                 <div className="learning-card-actions">

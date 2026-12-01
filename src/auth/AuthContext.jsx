@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import { api } from '../services/apiClient';
+import AuthTransitionLoader from './AuthTransitionLoader';
 
 const AuthContext = createContext(null);
 
@@ -32,6 +33,7 @@ export function AuthProvider({ children }) {
   const [email, setEmail] = useState('');
   const [registrationNo, setRegistrationNo] = useState('');
   const [authReady, setAuthReady] = useState(false);
+  const [authTransition, setAuthTransition] = useState({ active: false, mode: 'bootstrap' });
 
   const clearSession = useCallback(() => {
     localStorage.removeItem('token');
@@ -55,8 +57,16 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleSessionExpired = () => clearSession();
+    const handleAuthTransition = (event) => {
+      const detail = event.detail || {};
+      setAuthTransition({ active: Boolean(detail.active), mode: detail.mode || 'login' });
+    };
     window.addEventListener('learnify:session-expired', handleSessionExpired);
-    return () => window.removeEventListener('learnify:session-expired', handleSessionExpired);
+    window.addEventListener('learnify:auth-transition', handleAuthTransition);
+    return () => {
+      window.removeEventListener('learnify:session-expired', handleSessionExpired);
+      window.removeEventListener('learnify:auth-transition', handleAuthTransition);
+    };
   }, [clearSession]);
 
   useEffect(() => {
@@ -143,7 +153,12 @@ export function AuthProvider({ children }) {
     logout,
   }), [authReady, email, login, logout, name, registrationNo, role, token]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <AuthTransitionLoader active={!authReady || authTransition.active} mode={!authReady ? 'bootstrap' : authTransition.mode} />
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

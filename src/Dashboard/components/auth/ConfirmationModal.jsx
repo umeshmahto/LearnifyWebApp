@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, LogOut, X } from 'react-feather';
 
 export default function ConfirmationModal({ isOpen, onCancel, onConfirm, isLoading = false }) {
@@ -21,7 +22,7 @@ export default function ConfirmationModal({ isOpen, onCancel, onConfirm, isLoadi
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div className="logout-modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && !isLoading && onCancel()}>
       <section className="logout-dialog" role="dialog" aria-modal="true" aria-labelledby="logout-dialog-title" aria-describedby="logout-dialog-copy">
         <button type="button" className="logout-dialog-close" onClick={onCancel} disabled={isLoading} aria-label="Close dialog"><X size={17} /></button>
@@ -37,6 +38,7 @@ export default function ConfirmationModal({ isOpen, onCancel, onConfirm, isLoadi
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

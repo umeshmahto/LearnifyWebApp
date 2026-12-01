@@ -1,0 +1,90 @@
+/* Add Student page: align the admission workflow with the administration workspace. */
+.dashboard-page.add-student-page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 34px 38px 142px;
+}
+
+.add-student-page > header {
+  margin-bottom: 2px;
+  padding-bottom: 22px;
+}
+
+.add-student-page > form > section,
+.add-student-page > form > div:last-child {
+  border-radius: 19px;
+}
+
+.add-student-page > form > section {
+  box-shadow: 0 8px 26px rgba(35, 39, 94, 0.045);
+}
+
+.add-student-page input:focus,
+.add-student-page select:focus {
+  border-color: #8279e9;
+  box-shadow: 0 0 0 4px rgba(98, 87, 220, 0.10);
+}
+
+.add-student-page input[type='file'] {
+  max-width: 100%;
+}
+
+.add-student-page button:focus-visible,
+.add-student-page label[for='image']:focus-visible {
+  outline: 3px solid rgba(98, 87, 220, 0.26);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-page.add-student-page {
+    padding: 30px 28px 132px;
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboard-page.add-student-page {
+    padding: 25px 18px 122px;
+  }
+  .add-student-page > header {
+    padding-bottom: 19px;
+  }
+  .add-student-page > form > section,
+  .add-student-page > form > div:last-child {
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-page.add-student-page {
+    padding: 20px 14px 112px;
+  }
+  .add-student-page > header {
+    gap: 12px;
+    padding-bottom: 17px;
+  }
+  .add-student-page > form {
+    gap: 17px;
+  }
+  .add-student-page > form > section > div:first-child {
+    align-items: flex-start;
+    padding: 17px 16px;
+  }
+  .add-student-page > form > section > div:first-child > span:first-child {
+    width: 38px;
+    height: 38px;
+  }
+  .add-student-page .sticky {
+    position: sticky;
+    bottom: 8px;
+    padding: 16px;
+    border-radius: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-student-page * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
